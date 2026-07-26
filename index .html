@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>Làm Quen Với Các Số 0-10 🎈</title>
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root{
+  --sky-top:#7EC8F5; --sky-bottom:#DCF3FF;
+  --grass-light:#9AD860; --grass-dark:#5FA334;
+  --coral:#FF7A59; --coral-dark:#E85F3F;
+  --purple:#9B6FE0; --purple-dark:#7E4FC9;
+  --blue:#4FB3E8; --blue-dark:#2F8DBF;
+  --correct:#4CAF50; --correct-dark:#358a3a;
+  --wrong:#F45B5B; --wrong-dark:#d43f3f;
+  --card:#FFFFFF; --ink:#4A4358; --ink-soft:#786F8C;
+  --shadow:rgba(70,50,20,0.18);
+  --radius-lg:26px; --radius-md:16px;
+  --font-display:'Baloo 2','Chalkboard SE','Comic Sans MS','Arial Rounded MT Bold',ui-rounded,sans-serif;
+  --font-body:'Trebuchet MS','Chalkboard SE','Comic Sans MS',ui-rounded,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;}
+body{margin:0;font-family:var(--font-body);color:var(--ink);overflow-x:hidden;min-height:100vh;
+  background:linear-gradient(to bottom,var(--sky-top) 0%,var(--sky-bottom) 55%,var(--sky-bottom) 100%);}
+#app{position:relative;min-height:100vh;display:flex;flex-direction:column;padding-bottom:12vw;overflow:hidden;}
+
+/* ---------- scenery ---------- */
+.sky{position:absolute;inset:0;pointer-events:none;z-index:0;}
+.sun{position:absolute;top:12px;right:6%;font-size:56px;filter:drop-shadow(0 4px 10px rgba(255,180,0,.4));animation:pulseSun 4s ease-in-out infinite;}
+.cloud{position:absolute;font-size:40px;opacity:.9;animation:floatCloud 26s linear infinite;}
+.cloud1{top:6%;left:-10%;}
+.cloud2{top:18%;left:-15%;font-size:32px;animation-duration:32s;animation-delay:-8s;}
+.cloud3{top:2%;left:-20%;font-size:28px;animation-duration:38s;animation-delay:-18s;}
+.grass{position:absolute;left:0;right:0;bottom:0;height:10vw;min-height:60px;
+  background:linear-gradient(to bottom,var(--grass-light),var(--grass-dark));border-top:5px solid #7fc248;z-index:0;}
+@keyframes floatCloud{from{transform:translateX(0);}to{transform:translateX(130vw);}}
+@keyframes pulseSun{0%,100%{transform:scale(1) rotate(0deg);}50%{transform:scale(1.08) rotate(8deg);}}
+
+/* ---------- top bar & stats ---------- */
+.topbar{position:relative;z-index:2;padding:12px 18px 2px;text-align:center;}
+.topbar h1{font-family:var(--font-display);font-size:clamp(18px,4.2vw,28px);margin:0;color:#fff;
+  text-shadow:0 3px 0 var(--purple-dark),0 6px 14px rgba(0,0,0,.15);}
+.statbar{position:relative;z-index:2;display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding:8px 14px 0;}
+.stat{background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:clamp(11px,2.4vw,14px);
+  box-shadow:0 4px 0 rgba(0,0,0,.08),0 6px 10px var(--shadow);white-space:nowrap;}
+.progress-wrap{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:8px 20px 6px;max-width:640px;margin:0 auto;width:100%;}
+.progress-bar{flex:1;height:16px;background:rgba(255,255,255,.6);border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.15);}
+.progress-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--coral),var(--purple));transition:width .4s ease;}
+#progressLabel{font-weight:700;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.15);min-width:38px;text-align:right;font-size:13px;}
+
+/* ---------- generic screen / panel ---------- */
+.game-area{position:relative;z-index:2;flex:1;display:flex;align-items:flex-start;justify-content:center;padding:10px 16px 30px;width:100%;}
+.screen{display:none;width:100%;}
+.screen.active{display:flex;justify-content:center;}
+.panel{background:var(--card);border-radius:var(--radius-lg);padding:24px 20px 28px;width:100%;
+  box-shadow:0 10px 0 rgba(0,0,0,.06),0 16px 30px var(--shadow);animation:cardIn .35s ease;}
+.panel-narrow{max-width:520px;}
+.panel-wide{max-width:900px;}
+@keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.97);}to{opacity:1;transform:none;}}
+.card-leave{opacity:0 !important;transform:translateY(-10px) scale(.97);transition:opacity .2s,transform .2s;}
+
+.panel h2{font-family:var(--font-display);text-align:center;color:var(--purple-dark);font-size:clamp(20px,4.4vw,28px);margin:0 0 6px;}
+.panel .subtitle{text-align:center;color:var(--ink-soft);margin:0 0 18px;font-size:14px;}
+.prompt{text-align:center;font-family:var(--font-display);font-size:clamp(17px,3.2vw,23px);color:var(--purple-dark);margin:0 0 16px;}
+
+/* ---------- home menu grid ---------- */
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;}
+.menu-btn{font-family:var(--font-display);font-weight:700;color:#fff;border:none;border-radius:18px;
+  padding:16px 10px;font-size:clamp(13px,2.6vw,16px);cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.18);
+  transition:transform .08s ease;display:flex;flex-direction:column;align-items:center;gap:6px;line-height:1.25;}
+.menu-btn .ico{font-size:28px;}
+.menu-btn:hover{transform:translateY(-2px);}
+.menu-btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.18);}
+.menu-btn:focus-visible{outline:4px solid #FFD54F;outline-offset:3px;}
+.c1{background:var(--coral);} .c2{background:var(--purple);} .c3{background:var(--blue);}
+.c4{background:#5FBF8F;} .c5{background:#E88BC6;} .c6{background:#F0A94E;}
+
+/* ---------- buttons ---------- */
+.btn{font-family:var(--font-display);font-weight:700;border:none;border-radius:16px;cursor:pointer;
+  padding:12px 26px;font-size:clamp(15px,3.2vw,18px);color:#fff;transition:transform .08s ease;}
+.btn:hover{transform:translateY(-2px);}
+.btn:active{transform:translateY(4px);}
+.btn-primary{background:var(--coral);box-shadow:0 6px 0 var(--coral-dark);}
+.btn-secondary{background:var(--purple);box-shadow:0 6px 0 var(--purple-dark);}
+.btn-blue{background:var(--blue);box-shadow:0 6px 0 var(--blue-dark);}
+.btn:focus-visible{outline:4px solid #FFD54F;outline-offset:3px;}
+.btn-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:18px;}
+.back-row{text-align:center;margin-top:20px;}
+
+/* ---------- objects / options ---------- */
+.objects-display{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:16px;margin:0 auto 20px;
+  background:#FFF7E8;border:3px dashed #FFD98F;border-radius:var(--radius-md);max-width:540px;min-height:60px;align-items:center;}
+.obj-item{font-size:clamp(32px,7vw,46px);animation:popIn .35s ease backwards;filter:drop-shadow(0 3px 3px rgba(0,0,0,.12));}
+.obj-item.faded{filter:grayscale(1) drop-shadow(0 2px 2px rgba(0,0,0,.08));opacity:.45;}
+@keyframes popIn{from{transform:scale(0);}to{transform:scale(1);}}
+.options-row{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;}
+.option-btn{font-family:var(--font-display);font-size:clamp(22px,5.2vw,32px);font-weight:700;color:#fff;
+  background:var(--purple);border:none;border-radius:18px;min-width:64px;min-height:64px;padding:6px 10px;
+  box-shadow:0 6px 0 var(--purple-dark);cursor:pointer;transition:transform .08s ease;}
+.option-btn:hover{transform:translateY(-2px) scale(1.04);}
+.option-btn:active{transform:translateY(4px) scale(1);box-shadow:0 2px 0 var(--purple-dark);}
+.option-btn:focus-visible{outline:4px solid #FFD54F;outline-offset:3px;}
+.option-btn.correct-flash{background:var(--correct);box-shadow:0 6px 0 var(--correct-dark);animation:bounce .5s ease;}
+.option-btn.wrong-flash{background:var(--wrong);box-shadow:0 6px 0 var(--wrong-dark);animation:shake .45s ease;}
+.option-btn:disabled{cursor:default;}
+.result-badge{text-align:center;font-size:40px;margin:-4px 0 10px;height:46px;}
+.keypad{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;max-width:480px;margin:0 auto;}
+@media (max-width:480px){.keypad{grid-template-columns:repeat(4,1fr);}}
+
+@keyframes bounce{0%,100%{transform:translateY(0);}30%{transform:translateY(-14px);}55%{transform:translateY(0);}75%{transform:translateY(-6px);}}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-9px);}40%{transform:translateX(9px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+@keyframes glowPulse{0%{box-shadow:0 0 0 0 rgba(76,175,80,.6);}100%{box-shadow:0 0 0 14px rgba(76,175,80,0);}}
+
+/* ---------- drag & drop (type 2 / type 8) ---------- */
+.dnd-layout{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;}
+.dnd-col{flex:1 1 260px;min-width:230px;}
+.dnd-col.boxes{display:flex;flex-direction:column;gap:9px;}
+.col-label{text-align:center;font-weight:700;color:var(--ink-soft);margin:0 0 8px;font-size:13px;}
+.tray{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;background:#FFF7E8;border:3px dashed #FFD98F;
+  border-radius:var(--radius-md);padding:12px;min-height:80px;align-content:flex-start;}
+.token{font-size:clamp(26px,6vw,36px);cursor:grab;touch-action:none;user-select:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.15));transition:transform .12s;}
+.token:hover{transform:scale(1.15);}
+.token.locked{cursor:default;opacity:.95;}
+.token.locked:hover{transform:none;}
+.num-token{font-family:var(--font-display);font-weight:700;font-size:24px;color:#fff;background:var(--blue);
+  border-radius:10px;min-width:38px;min-height:38px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 0 var(--blue-dark);cursor:grab;touch-action:none;user-select:none;}
+.num-token.locked{cursor:default;opacity:.9;background:var(--correct);box-shadow:0 4px 0 var(--correct-dark);}
+.drag-ghost{position:fixed;z-index:999;pointer-events:none;transform:scale(1.28);filter:drop-shadow(0 8px 10px rgba(0,0,0,.3));}
+.box-row2{display:flex;align-items:center;gap:8px;background:#F4F0FF;border:3px dashed #C6B4F5;border-radius:14px;padding:7px 10px;transition:border-color .2s,background .2s;}
+.box-row2.correct{border-color:var(--correct);background:#EAF9EA;animation:glowPulse .8s ease;}
+.box-row2.wrong{border-color:var(--wrong);background:#FDEEEE;animation:shake .45s ease;}
+.box-target{font-family:var(--font-display);font-weight:700;font-size:20px;color:var(--purple-dark);min-width:30px;text-align:center;flex-shrink:0;}
+.box-row2.correct .box-target{color:var(--correct-dark);}
+.box-row2.wrong .box-target{color:var(--wrong-dark);}
+.box-drop{flex:1;min-height:44px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;border-radius:10px;}
+.box-badge{font-size:18px;width:22px;text-align:center;flex-shrink:0;}
+.group-objs{display:flex;flex-wrap:wrap;gap:2px;font-size:22px;flex:1;}
+
+/* ---------- type 4: matching ---------- */
+.match-wrap{position:relative;display:flex;justify-content:space-between;gap:40px;max-width:560px;margin:0 auto;}
+.match-col{display:flex;flex-direction:column;gap:14px;}
+.match-card{background:#F4F0FF;border:3px solid #C6B4F5;border-radius:14px;padding:10px 16px;cursor:pointer;
+  font-size:20px;text-align:center;min-width:110px;transition:transform .1s,border-color .2s,background .2s;}
+.match-card.selected{border-color:var(--coral);background:#FFE9E1;transform:scale(1.05);}
+.match-card.matched{border-color:var(--correct);background:#EAF9EA;cursor:default;}
+.match-card.wrong-flash{border-color:var(--wrong);background:#FDEEEE;animation:shake .4s ease;}
+.match-card.num{font-family:var(--font-display);font-weight:700;font-size:26px;color:var(--purple-dark);}
+
+/* ---------- type 7: choose group cards ---------- */
+.group-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;max-width:560px;margin:0 auto;}
+.group-card{background:#FFF7E8;border:3px solid #FFD98F;border-radius:16px;padding:14px 8px;cursor:pointer;
+  text-align:center;font-size:24px;transition:transform .1s,border-color .2s,background .2s;min-height:80px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;}
+.group-card:hover{transform:translateY(-2px);}
+.group-card.correct-flash{border-color:var(--correct);background:#EAF9EA;animation:bounce .5s ease;}
+.group-card.wrong-flash{border-color:var(--wrong);background:#FDEEEE;animation:shake .45s ease;}
+
+/* ---------- type 9: comparison ---------- */
+.compare-wrap{display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;margin-bottom:18px;}
+.compare-group{background:#FFF7E8;border:3px dashed #FFD98F;border-radius:14px;padding:12px;min-width:120px;
+  display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;font-size:26px;max-width:200px;}
+.compare-slot{font-family:var(--font-display);font-size:34px;font-weight:700;color:var(--purple-dark);min-width:50px;text-align:center;}
+.explain-line{text-align:center;color:var(--wrong-dark);font-weight:700;min-height:22px;margin-bottom:8px;font-size:14px;}
+
+/* ---------- feedback / mascot / fx ---------- */
+.feedback{position:fixed;left:50%;bottom:13vw;transform:translate(-50%,20px);z-index:50;background:#fff;
+  border-radius:999px;padding:12px 24px;font-family:var(--font-display);font-weight:700;font-size:clamp(15px,3.4vw,20px);
+  box-shadow:0 10px 24px rgba(0,0,0,.2);opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap;}
+.feedback.show{opacity:1;transform:translate(-50%,0);}
+.feedback.good{color:var(--correct-dark);}
+.feedback.bad{color:var(--wrong-dark);}
+.hidden{display:none !important;}
+.mascot{position:fixed;right:12px;bottom:calc(10vw + 12px);z-index:5;font-size:50px;filter:drop-shadow(0 5px 6px rgba(0,0,0,.2));transition:transform .25s;}
+.mascot.bump-good{animation:bounce .6s ease;}
+.mascot.bump-bad{animation:shake .5s ease;}
+.fx-layer{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden;}
+.confetti-piece{position:absolute;top:-20px;border-radius:3px;animation:confettiFall linear forwards;}
+@keyframes confettiFall{to{transform:translateY(110vh) rotate(600deg);opacity:.2;}}
+.star-piece{position:absolute;font-size:20px;animation:starFly .8s ease-out forwards;}
+@keyframes starFly{0%{transform:translate(0,0) scale(.4) rotate(0deg);opacity:1;}100%{transform:translate(var(--dx),var(--dy)) scale(1.2) rotate(180deg);opacity:0;}}
+
+/* ---------- settings ---------- */
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 6px;border-bottom:1px solid #F0E9FF;flex-wrap:wrap;}
+.settings-row:last-child{border-bottom:none;}
+.settings-row .label{font-weight:700;color:var(--ink);font-size:15px;}
+.choice-group{display:flex;gap:8px;flex-wrap:wrap;}
+.choice-btn{font-family:var(--font-display);font-weight:700;border:2px solid #C6B4F5;background:#fff;color:var(--purple-dark);
+  border-radius:12px;padding:8px 14px;cursor:pointer;font-size:14px;}
+.choice-btn.active{background:var(--purple);color:#fff;border-color:var(--purple-dark);}
+.switch{position:relative;width:52px;height:28px;background:#ddd;border-radius:999px;cursor:pointer;transition:background .2s;}
+.switch.on{background:var(--correct);}
+.switch .knob{position:absolute;top:3px;left:3px;width:22px;height:22px;background:#fff;border-radius:50%;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.3);}
+.switch.on .knob{left:27px;}
+
+/* ---------- achievements ---------- */
+.badge-showcase{text-align:center;font-size:64px;margin:10px 0;}
+.ach-stats{display:flex;flex-direction:column;gap:8px;background:#FFF7E8;border-radius:14px;padding:14px;font-size:15px;}
+.ach-stats .label{color:var(--ink-soft);font-size:13px;}
+
+/* ---------- end screen ---------- */
+.end-stats{display:flex;flex-direction:column;gap:8px;background:#FFF7E8;border-radius:14px;padding:14px;margin:14px 0;font-size:15px;}
+.end-stats .label{color:var(--ink-soft);font-size:13px;}
+.end-badge{text-align:center;font-size:58px;margin:8px 0 4px;}
+.end-badge-label{text-align:center;font-family:var(--font-display);color:var(--purple-dark);font-size:18px;margin-bottom:6px;}
+
+@media (prefers-reduced-motion: reduce){
+  .cloud,.sun,.obj-item,.panel{animation:none !important;}
+  *{transition:none !important;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="sky">
+    <div class="sun">☀️</div>
+    <div class="cloud cloud1">☁️</div>
+    <div class="cloud cloud2">☁️</div>
+    <div class="cloud cloud3">☁️</div>
+  </div>
+
+  <header class="topbar"><h1>🎈 Làm Quen Với Các Số 0-10 🎈</h1></header>
+
+  <div class="statbar hidden" id="statBar">
+    <div class="stat">⭐ Điểm: <span id="scoreVal">0</span></div>
+    <div class="stat">📚 Câu: <span id="questionVal">1</span>/<span id="totalVal">15</span></div>
+    <div class="stat">✅ Đúng: <span id="correctVal">0</span></div>
+    <div class="stat">❌ Sai: <span id="wrongValStat">0</span></div>
+    <div class="stat">🔁 Lần thử: <span id="attemptsVal">0</span></div>
+    <div class="stat">⏱️ <span id="timeVal">00:00</span></div>
+  </div>
+  <div class="progress-wrap hidden" id="progressWrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <span id="progressLabel">0%</span>
+  </div>
+
+  <main class="game-area">
+
+    <!-- HOME SCREEN -->
+    <div class="screen active" id="homeScreen">
+      <div class="panel panel-wide">
+        <h2>Chọn Trò Chơi</h2>
+        <p class="subtitle">Bé hãy chọn một trò chơi để bắt đầu học đếm số nhé! 🧸</p>
+        <div class="menu-grid" id="menuGrid"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS SCREEN -->
+    <div class="screen" id="settingsScreen">
+      <div class="panel panel-narrow">
+        <h2>⚙ Cài Đặt</h2>
+        <div class="settings-row">
+          <span class="label">Số câu mỗi lượt</span>
+          <div class="choice-group" id="totalQChoices"></div>
+        </div>
+        <div class="settings-row">
+          <span class="label">Mức độ (Đếm nhanh)</span>
+          <div class="choice-group" id="difficultyChoices"></div>
+        </div>
+        <div class="settings-row">
+          <span class="label">Âm thanh</span>
+          <div class="switch" id="soundSwitch"><div class="knob"></div></div>
+        </div>
+        <div class="settings-row">
+          <span class="label">Đặt lại tiến trình</span>
+          <button class="btn btn-secondary" id="resetProgressBtn">🔄 Đặt lại</button>
+        </div>
+        <div class="back-row"><button class="btn btn-primary" id="settingsBackBtn">🏠 Trang chủ</button></div>
+      </div>
+    </div>
+
+    <!-- ACHIEVEMENTS SCREEN -->
+    <div class="screen" id="achievementsScreen">
+      <div class="panel panel-narrow">
+        <h2>🏆 Thành Tích</h2>
+        <div class="badge-showcase" id="bestBadgeIcon">🌟</div>
+        <div class="ach-stats" id="achStatsBox"></div>
+        <div class="back-row"><button class="btn btn-primary" id="achBackBtn">🏠 Trang chủ</button></div>
+      </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div class="screen" id="gameScreen">
+      <div class="panel panel-wide" id="gameCard"></div>
+    </div>
+
+    <!-- END SCREEN -->
+    <div class="screen" id="endScreen">
+      <div class="panel panel-narrow">
+        <h2>🏆 CHÚC MỪNG!</h2>
+        <p class="subtitle">Con đã hoàn thành rất xuất sắc!</p>
+        <div class="end-badge" id="endBadgeIcon">🥇</div>
+        <div class="end-badge-label" id="endBadgeLabel">Xuất sắc</div>
+        <div class="end-stats">
+          <div><span class="label">⭐ Điểm: </span><b id="finalScore"></b></div>
+          <div><span class="label">⏱️ Thời gian: </span><b id="finalTime"></b></div>
+          <div><span class="label">✅ Số câu đúng (lần đầu): </span><b id="finalCorrect"></b></div>
+          <div><span class="label">❌ Số câu sai (lần đầu): </span><b id="finalWrong"></b></div>
+          <div><span class="label">🎯 Tỷ lệ chính xác: </span><b id="finalAccuracy"></b></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="replayBtn">🔄 Chơi lại</button>
+          <button class="btn btn-secondary" id="homeBtn">🏠 Trang chủ</button>
+          <button class="btn btn-blue" id="chooseModeBtn">📚 Chọn dạng bài</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <div class="grass"></div>
+  <div class="mascot" id="mascot">🐻</div>
+  <div class="feedback" id="feedback"></div>
+  <div class="fx-layer" id="fxLayer"></div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   UTILS
+   ============================================================ */
+function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function pick(arr){ return arr[randInt(0,arr.length-1)]; }
+/* Fisher-Yates shuffle */
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){
+    var j = randInt(0,i);
+    var t=a[i]; a[i]=a[j]; a[j]=t;
+  }
+  return a;
+}
+function uid(){ return 'id'+Math.random().toString(36).slice(2,10); }
+function formatTime(ms){
+  var totalSec = Math.floor(ms/1000);
+  var m = Math.floor(totalSec/60), s = totalSec%60;
+  return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+}
+function uniqueRandomSet(min,max,count,exclude){
+  var set = new Set(exclude||[]);
+  var out = [];
+  var guard=0;
+  while(out.length<count && guard<500){
+    guard++;
+    var v = randInt(min,max);
+    if(!set.has(v)){ set.add(v); out.push(v); }
+  }
+  return out;
+}
+
+/* ============================================================
+   CONTENT BANK — objects usable as emoji illustrations
+   ============================================================ */
+var OBJECTS = [
+  {e:'🍎'},{e:'🍌'},{e:'🍇'},{e:'🍓'},{e:'🍉'},{e:'🍊'},{e:'🍍'},{e:'🍐'},
+  {e:'🌸'},{e:'🌻'},{e:'🌼'},{e:'🌷'},{e:'🌹'},{e:'🌺'},
+  {e:'⭐'},{e:'❤️'},{e:'🎈'},{e:'🎁'},{e:'🎀'},
+  {e:'🐱'},{e:'🐶'},{e:'🐰'},{e:'🐻'},{e:'🐥'},{e:'🐸'},{e:'🐢'},{e:'🐟'},{e:'🐞'},{e:'🐝'},{e:'🦋'},
+  {e:'🚗'},{e:'🚲'},{e:'🚂'},{e:'🚜'},{e:'✈️'},{e:'🚀'},{e:'🚁'},
+  {e:'⚽'},{e:'🏀'},{e:'⚾'},{e:'🎲'},{e:'🧸'}
+];
+
+var PRAISE = ["Con làm rất tốt! 👏","Giỏi lắm! 🎉","Chính xác! ✅","Tuyệt vời! 🌟"];
+var ENCOURAGE = ["Con thử lại nhé! 💡","Cố lên! 💪","Con hãy đếm lại nhé! 🤔"];
+
+/* ============================================================
+   AUDIO MANAGER — Web Audio API tones, no external files
+   ============================================================ */
+var AudioManager = (function(){
+  var actx = null;
+  function ctx(){
+    if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ actx=null; } }
+    return actx;
+  }
+  function tone(freq,start,dur,type,peak){
+    if(!Settings.soundOn) return;
+    var ac = ctx(); if(!ac) return;
+    var osc = ac.createOscillator(), gain = ac.createGain();
+    osc.type = type||'sine'; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, ac.currentTime+start);
+    gain.gain.exponentialRampToValueAtTime(peak||0.18, ac.currentTime+start+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime+start+dur);
+    osc.connect(gain).connect(ac.destination);
+    osc.start(ac.currentTime+start); osc.stop(ac.currentTime+start+dur+0.02);
+  }
+  return {
+    unlock: function(){ ctx(); },
+    playCorrect: function(){ tone(880,0,0.14,'sine'); tone(1180,0.1,0.18,'sine'); },
+    playWrong: function(){ tone(220,0,0.18,'triangle',0.12); },
+    playWin: function(){ [660,880,990,1320,1568].forEach(function(f,i){ tone(f,i*0.13,0.2,'sine'); }); }
+  };
+})();
+
+/* ============================================================
+   SETTINGS MANAGER — persisted with localStorage
+   ============================================================ */
+var Settings = (function(){
+  var KEY = 'demso_settings_v1';
+  var defaults = { totalQuestions:15, difficulty:'medium', soundOn:true };
+  var data;
+  try{ data = JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ data = {}; }
+  var merged = Object.assign({}, defaults, data);
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(merged)); }catch(e){} }
+  return {
+    get totalQuestions(){ return merged.totalQuestions; },
+    set totalQuestions(v){ merged.totalQuestions=v; save(); },
+    get difficulty(){ return merged.difficulty; },
+    set difficulty(v){ merged.difficulty=v; save(); },
+    get soundOn(){ return merged.soundOn; },
+    set soundOn(v){ merged.soundOn=v; save(); }
+  };
+})();
+
+/* ============================================================
+   PROGRESS / ACHIEVEMENTS STORAGE
+   ============================================================ */
+var Progress = (function(){
+  var KEY = 'demso_progress_v1';
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {plays:0,bestScore:0,bestAccuracy:0}; }catch(e){ return {plays:0,bestScore:0,bestAccuracy:0}; } }
+  function save(p){ try{ localStorage.setItem(KEY, JSON.stringify(p)); }catch(e){} }
+  return {
+    recordResult: function(score,accuracyPct){
+      var p = load();
+      p.plays += 1;
+      if(score > p.bestScore) p.bestScore = score;
+      if(accuracyPct > p.bestAccuracy) p.bestAccuracy = accuracyPct;
+      save(p);
+      return p;
+    },
+    get: load,
+    reset: function(){ save({plays:0,bestScore:0,bestAccuracy:0}); }
+  };
+})();
+
+function badgeFor(accuracyPct){
+  if(accuracyPct>=90) return {icon:'🥇',label:'Xuất sắc'};
+  if(accuracyPct>=80) return {icon:'🥈',label:'Giỏi'};
+  if(accuracyPct>=65) return {icon:'🥉',label:'Khá'};
+  return {icon:'🌟',label:'Cố gắng'};
+}
+
+/* ============================================================
+   SCORE MANAGER
+   ============================================================ */
+var ScoreManager = {
+  score:0, correctCount:0, wrongCount:0, attempts:0, startTime:0, timerHandle:null,
+  reset:function(){
+    this.score=0; this.correctCount=0; this.wrongCount=0; this.attempts=0;
+    this.startTime = Date.now();
+  },
+  registerAttempt:function(){ this.attempts += 1; UIManager.updateStats(); },
+  finalizeQuestion:function(firstTryCorrect){
+    if(firstTryCorrect){ this.correctCount += 1; this.score += 10; }
+    else { this.wrongCount += 1; this.score += 5; }
+    UIManager.updateStats();
+  },
+  elapsed:function(){ return Date.now()-this.startTime; }
+};
+
+/* ============================================================
+   QUESTION GENERATOR — procedurally builds question variants
+   (combinatorial space per type easily exceeds 200 variants)
+   ============================================================ */
+var lastObjEmoji = null;
+function pickObject(){
+  var obj;
+  do{ obj = pick(OBJECTS); } while(OBJECTS.length>1 && obj.e===lastObjEmoji);
+  lastObjEmoji = obj.e;
+  return obj;
+}
+
+var QuestionGenerator = {
+  /* Type 1: Đếm và chọn số */
+  type1:function(){
+    var obj=pickObject(), count=randInt(0,10);
+    var numOpts = randInt(3,4);
+    var opts = new Set([count]);
+    while(opts.size<numOpts){ opts.add(randInt(0,10)); }
+    return {type:1,obj:obj,count:count,options:shuffle(Array.from(opts)),solved:false,attemptedWrongBefore:false};
+  },
+  /* Type 2: Kéo thả đồ vật vào ô số */
+  type2:function(){
+    var obj=pickObject();
+    var numBoxes=randInt(4,6);
+    var targets=uniqueRandomSet(1,10,numBoxes,[]).sort(function(a,b){return a-b;});
+    var boxes=targets.map(function(t){return {target:t,locked:false};});
+    var totalNeeded=targets.reduce(function(a,b){return a+b;},0);
+    var trayCount=totalNeeded+randInt(2,4);
+    var tokens=[];
+    for(var i=0;i<trayCount;i++){ tokens.push({id:uid(),location:'tray'}); }
+    return {type:2,obj:obj,boxes:boxes,tokens:tokens,solved:false,attemptedWrongBefore:false};
+  },
+  /* Type 3: Nhìn hình và điền số (bàn phím số 0-10) */
+  type3:function(){
+    var obj=pickObject(), count=randInt(0,10);
+    return {type:3,obj:obj,count:count,solved:false,attemptedWrongBefore:false};
+  },
+  /* Type 4: Nối hình với số */
+  type4:function(){
+    var n=randInt(3,4);
+    var counts=uniqueRandomSet(0,10,n,[]);
+    var groups=counts.map(function(c){ return {id:uid(),obj:pickObject(),count:c,matched:false}; });
+    var numbers=shuffle(counts).map(function(c){ return {id:uid(),value:c,matched:false}; });
+    return {type:4,groups:groups,numbers:numbers,solved:false,attemptedWrongBefore:false};
+  },
+  /* Type 5: Điền số còn thiếu */
+  type5:function(){
+    var len=randInt(4,5);
+    var start=randInt(0,10-(len-1));
+    var seq=[]; for(var i=0;i<len;i++) seq.push(start+i);
+    var blankIndex=randInt(0,len-1);
+    var correct=seq[blankIndex];
+    var opts=new Set([correct]);
+    while(opts.size<3){ opts.add(randInt(0,10)); }
+    return {type:5,seq:seq,blankIndex:blankIndex,correct:correct,options:shuffle(Array.from(opts)),solved:false,attemptedWrongBefore:false};
+  },
+  /* Type 6: Đếm hình tô màu (màu vs không màu) */
+  type6:function(){
+    var obj=pickObject();
+    var total=randInt(4,9);
+    var colored=randInt(1,total);
+    var arr=[];
+    for(var i=0;i<total;i++) arr.push(i<colored);
+    arr=shuffle(arr);
+    var numOpts=3;
+    var opts=new Set([colored]);
+    while(opts.size<numOpts){ opts.add(randInt(0,total)); }
+    return {type:6,obj:obj,total:total,colored:colored,cells:arr,options:shuffle(Array.from(opts)),solved:false,attemptedWrongBefore:false};
+  },
+  /* Type 7: Chọn nhóm có số lượng đúng */
+  type7:function(){
+    var targetObj=pickObject(), targetCount=randInt(1,9);
+    var correctIndex=randInt(0,3);
+    var cards=[];
+    for(var i=0;i<4;i++){
+      if(i===correctIndex){ cards.push({obj:targetObj,count:targetCount}); }
+      else{
+        var wrongObj = Math.random()<0.5 ? pickObject() : targetObj;
+        var wrongCount;
+        do{ wrongCount = randInt(1,10); } while(wrongObj.e===targetObj.e && wrongCount===targetCount);
+        cards.push({obj:wrongObj,count:wrongCount});
+      }
+    }
+    return {type:7,targetObj:targetObj,targetCount:targetCount,cards:shuffle(cards),solved:false,attemptedWrongBefore:false};
+  },
+  /* Type 8: Kéo số đến nhóm hình */
+  type8:function(){
+    var n=randInt(3,4);
+    var counts=uniqueRandomSet(1,10,n,[]);
+    var groups=counts.map(function(c){ return {id:uid(),obj:pickObject(),count:c,locked:false}; });
+    var numbers=shuffle(counts).map(function(c){ return {id:uid(),value:c,location:'tray'}; });
+    return {type:8,groups:groups,numbers:numbers,solved:false,attemptedWrongBefore:false};
+  },
+  /* Type 9: So sánh số lượng */
+  type9:function(){
+    var objA=pickObject(), objB=pickObject();
+    var countA=randInt(1,10);
+    var countB = Math.random()<0.25 ? countA : randInt(1,10);
+    var correct = countA>countB?'>':(countA<countB?'<':'=');
+    return {type:9,objA:objA,objB:objB,countA:countA,countB:countB,correct:correct,solved:false,attemptedWrongBefore:false};
+  },
+  /* Type 10: Đếm nhanh (hiện rồi ẩn) */
+  type10:function(){
+    var obj=pickObject(), count=randInt(1,10);
+    var opts=new Set([count]);
+    while(opts.size<3){ opts.add(randInt(0,10)); }
+    var dur = Settings.difficulty==='easy'?5000:(Settings.difficulty==='hard'?2000:3000);
+    return {type:10,obj:obj,count:count,duration:dur,options:shuffle(Array.from(opts)),solved:false,attemptedWrongBefore:false,revealed:false};
+  }
+};
+var GEN_BY_TYPE = {1:QuestionGenerator.type1,2:QuestionGenerator.type2,3:QuestionGenerator.type3,
+  4:QuestionGenerator.type4,5:QuestionGenerator.type5,6:QuestionGenerator.type6,
+  7:QuestionGenerator.type7,8:QuestionGenerator.type8,9:QuestionGenerator.type9,10:QuestionGenerator.type10};
+
+/* ============================================================
+   QUESTION SELECTOR — builds a play-set with weighted mix,
+   shuffled via Fisher-Yates so order differs every play
+   ============================================================ */
+var QuestionSelector = {
+  scaledDistribution:function(total){
+    var base={1:2,2:2,3:2,4:2,6:2,7:2,8:1,9:1,10:1}; // type5 reserved as standalone mode
+    var baseSum=15, factor=total/baseSum;
+    var scaled={}, sum=0;
+    Object.keys(base).forEach(function(k){
+      var v=Math.round(base[k]*factor); if(v<1) v=1;
+      scaled[k]=v; sum+=v;
+    });
+    var diff = total-sum;
+    scaled[1] = Math.max(1, scaled[1]+diff);
+    return scaled;
+  },
+  buildPlaySet:function(total, singleType){
+    var list=[];
+    if(singleType){
+      for(var i=0;i<total;i++) list.push(singleType);
+    } else {
+      var dist=this.scaledDistribution(total);
+      Object.keys(dist).forEach(function(typeId){
+        for(var i=0;i<dist[typeId];i++) list.push(parseInt(typeId,10));
+      });
+      while(list.length<total) list.push(1);
+      while(list.length>total) list.pop();
+      list = shuffle(list); // Fisher-Yates shuffle of type sequence
+    }
+    return list.map(function(typeId){ return GEN_BY_TYPE[typeId](); });
+  }
+};
+
+/* ============================================================
+   DOM REFS
+   ============================================================ */
+var gameCard=document.getElementById('gameCard');
+var feedbackEl=document.getElementById('feedback');
+var mascotEl=document.getElementById('mascot');
+var fxLayer=document.getElementById('fxLayer');
+var scoreVal=document.getElementById('scoreVal');
+var questionVal=document.getElementById('questionVal');
+var correctVal=document.getElementById('correctVal');
+var wrongValStat=document.getElementById('wrongValStat');
+var attemptsVal=document.getElementById('attemptsVal');
+var timeVal=document.getElementById('timeVal');
+var totalVal=document.getElementById('totalVal');
+var progressFill=document.getElementById('progressFill');
+var progressLabel=document.getElementById('progressLabel');
+var statBar=document.getElementById('statBar');
+var progressWrap=document.getElementById('progressWrap');
+
+/* ============================================================
+   UI MANAGER — screen switching, stats, feedback, effects
+   ============================================================ */
+var UIManager = {
+  showScreen:function(name){
+    document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+    document.getElementById(name).classList.add('active');
+    var inGame = (name==='gameScreen');
+    statBar.classList.toggle('hidden', !inGame);
+    progressWrap.classList.toggle('hidden', !inGame);
+  },
+  updateStats:function(){
+    scoreVal.textContent=ScoreManager.score;
+    questionVal.textContent=Math.min(GameEngine.index+1, GameEngine.total);
+    correctVal.textContent=ScoreManager.correctCount;
+    wrongValStat.textContent=ScoreManager.wrongCount;
+    attemptsVal.textContent=ScoreManager.attempts;
+    var pct=Math.round((GameEngine.index)/GameEngine.total*100);
+    progressFill.style.width=pct+'%';
+    progressLabel.textContent=pct+'%';
+  },
+  startTimer:function(){
+    this.stopTimer();
+    ScoreManager.timerHandle=setInterval(function(){
+      timeVal.textContent=formatTime(ScoreManager.elapsed());
+    },500);
+  },
+  stopTimer:function(){
+    if(ScoreManager.timerHandle){ clearInterval(ScoreManager.timerHandle); ScoreManager.timerHandle=null; }
+  },
+  feedbackTimer:null,
+  showFeedback:function(text,good){
+    feedbackEl.textContent=text;
+    feedbackEl.className='feedback show '+(good?'good':'bad');
+    mascotEl.className='mascot '+(good?'bump-good':'bump-bad');
+    clearTimeout(this.feedbackTimer);
+    this.feedbackTimer=setTimeout(function(){ feedbackEl.classList.remove('show'); },1300);
+  },
+  spawnConfetti:function(){
+    var colors=['#FF7A59','#FFD54F','#9B6FE0','#4CAF50','#5FC7F2','#FF5B9E'];
+    for(var i=0;i<20;i++){
+      var p=document.createElement('div');
+      p.className='confetti-piece';
+      var size=randInt(6,12);
+      p.style.width=size+'px'; p.style.height=(size*1.4)+'px';
+      p.style.left=randInt(0,100)+'vw';
+      p.style.background=colors[randInt(0,colors.length-1)];
+      var dur=(randInt(18,32)/10);
+      p.style.animationDuration=dur+'s';
+      p.style.transform='rotate('+randInt(0,360)+'deg)';
+      fxLayer.appendChild(p);
+      (function(el,d){ setTimeout(function(){ el.remove(); },d*1000+50); })(p,dur);
+    }
+  },
+  spawnStars:function(){
+    var cx=window.innerWidth/2, cy=window.innerHeight*0.55;
+    for(var i=0;i<9;i++){
+      var s=document.createElement('div');
+      s.className='star-piece'; s.textContent='⭐';
+      var angle=Math.random()*Math.PI*2, dist=randInt(80,200);
+      s.style.left=cx+'px'; s.style.top=cy+'px';
+      s.style.setProperty('--dx',Math.cos(angle)*dist+'px');
+      s.style.setProperty('--dy',Math.sin(angle)*dist+'px');
+      fxLayer.appendChild(s);
+      (function(el){ setTimeout(function(){ el.remove(); },850); })(s);
+    }
+  }
+};
+
+/* ============================================================
+   GENERIC DRAG UTILITY (pointer events — mouse + touch)
+   ============================================================ */
+var dragCtx=null;
+function beginDrag(e, srcEl, onDrop){
+  e.preventDefault();
+  var rect=srcEl.getBoundingClientRect();
+  var ghost=srcEl.cloneNode(true);
+  ghost.classList.add('drag-ghost');
+  ghost.style.left=rect.left+'px'; ghost.style.top=rect.top+'px';
+  ghost.style.width=rect.width+'px'; ghost.style.height=rect.height+'px';
+  document.body.appendChild(ghost);
+  srcEl.style.opacity='0.25';
+  dragCtx={ghost:ghost,srcEl:srcEl,offsetX:e.clientX-rect.left,offsetY:e.clientY-rect.top,onDrop:onDrop};
+  window.addEventListener('pointermove',onDragMove);
+  window.addEventListener('pointerup',onDragEnd);
+}
+function onDragMove(e){
+  if(!dragCtx) return;
+  dragCtx.ghost.style.left=(e.clientX-dragCtx.offsetX)+'px';
+  dragCtx.ghost.style.top=(e.clientY-dragCtx.offsetY)+'px';
+}
+function onDragEnd(e){
+  if(!dragCtx) return;
+  var target=document.elementFromPoint(e.clientX,e.clientY);
+  dragCtx.ghost.remove();
+  dragCtx.srcEl.style.opacity='';
+  window.removeEventListener('pointermove',onDragMove);
+  window.removeEventListener('pointerup',onDragEnd);
+  var cb=dragCtx.onDrop;
+  dragCtx=null;
+  cb(target);
+}
+
+/* ============================================================
+   RENDER FUNCTIONS — one per question type
+   ============================================================ */
+function makeOptionsRow(options, onPick, resultBadgeId){
+  var badge=document.createElement('div');
+  badge.className='result-badge';
+  if(resultBadgeId) badge.id=resultBadgeId;
+  var row=document.createElement('div');
+  row.className='options-row';
+  options.forEach(function(num){
+    var btn=document.createElement('button');
+    btn.className='option-btn'; btn.type='button'; btn.textContent=num;
+    btn.addEventListener('click',function(){ onPick(num,btn); });
+    row.appendChild(btn);
+  });
+  return {badge:badge,row:row};
+}
+
+/* ---- Type 1: Đếm và chọn số ---- */
+function renderType1(q){
+  gameCard.innerHTML='';
+  var prompt=document.createElement('p'); prompt.className='prompt';
+  prompt.textContent='Đếm xem có bao nhiêu hình dưới đây nhé!';
+  gameCard.appendChild(prompt);
+
+  var display=document.createElement('div'); display.className='objects-display';
+  for(var i=0;i<q.count;i++){
+    var span=document.createElement('span'); span.className='obj-item';
+    span.style.animationDelay=(i*0.05)+'s'; span.textContent=q.obj.e;
+    display.appendChild(span);
+  }
+  if(q.count===0){
+    var empty=document.createElement('span'); empty.style.color='#999'; empty.style.fontSize='16px';
+    empty.textContent='(không có hình nào)'; display.appendChild(empty);
+  }
+  gameCard.appendChild(display);
+
+  var built=makeOptionsRow(q.options,function(num,btn){ handleSimpleAnswer(q,num,q.count,btn,'#resultBadge1'); },'resultBadge1');
+  gameCard.appendChild(built.badge);
+  gameCard.appendChild(built.row);
+}
+
+/* generic single-click-answer handler shared by types 1,3,5,6,10 */
+function handleSimpleAnswer(q, chosen, correctVal, btnEl, badgeSel){
+  if(q.solved) return;
+  var isCorrect=(chosen===correctVal);
+  ScoreManager.registerAttempt();
+  var badge=document.querySelector(badgeSel);
+  if(isCorrect){
+    q.solved=true;
+    btnEl.classList.add('correct-flash');
+    Array.prototype.forEach.call(gameCard.querySelectorAll('.option-btn'),function(b){ b.disabled=true; });
+    if(badge) badge.textContent='✅';
+    AudioManager.playCorrect(); UIManager.spawnConfetti(); UIManager.spawnStars();
+    UIManager.showFeedback(pick(PRAISE),true);
+    ScoreManager.finalizeQuestion(!q.attemptedWrongBefore);
+    setTimeout(nextQuestion,1000);
+  } else {
+    q.attemptedWrongBefore=true;
+    btnEl.classList.add('wrong-flash');
+    if(badge) badge.textContent='❌';
+    AudioManager.playWrong();
+    UIManager.showFeedback(pick(ENCOURAGE),false);
+    setTimeout(function(){
+      btnEl.classList.remove('wrong-flash');
+      if(badge) badge.textContent='';
+    },550);
+  }
+}
+
+/* ---- Type 2: Kéo thả đồ vật vào ô số ---- */
+function renderType2(q){
+  gameCard.innerHTML='';
+  var prompt=document.createElement('p'); prompt.className='prompt';
+  prompt.textContent='Kéo đúng số lượng hình vào từng ô số nhé!';
+  gameCard.appendChild(prompt);
+
+  var layout=document.createElement('div'); layout.className='dnd-layout';
+  var trayCol=document.createElement('div'); trayCol.className='dnd-col';
+  var trayLabel=document.createElement('div'); trayLabel.className='col-label'; trayLabel.textContent='⬅️ Đồ vật';
+  trayCol.appendChild(trayLabel);
+  var tray=document.createElement('div'); tray.className='tray'; trayCol.appendChild(tray);
+  layout.appendChild(trayCol);
+
+  var boxesCol=document.createElement('div'); boxesCol.className='dnd-col boxes';
+  var boxesLabel=document.createElement('div'); boxesLabel.className='col-label'; boxesLabel.textContent='Các ô số ➡️';
+  boxesCol.appendChild(boxesLabel);
+  q.boxes.forEach(function(box,bi){
+    var row=document.createElement('div'); row.className='box-row2'; row.dataset.boxIndex=bi;
+    var target=document.createElement('div'); target.className='box-target'; target.textContent=box.target;
+    row.appendChild(target);
+    var drop=document.createElement('div'); drop.className='box-drop'; drop.dataset.boxIndex=bi;
+    row.appendChild(drop);
+    var badge=document.createElement('div'); badge.className='box-badge';
+    row.appendChild(badge);
+    boxesCol.appendChild(row);
+  });
+  layout.appendChild(boxesCol);
+  gameCard.appendChild(layout);
+
+  var checkWrap=document.createElement('div'); checkWrap.className='btn-row';
+  var checkBtn=document.createElement('button'); checkBtn.className='btn btn-primary'; checkBtn.type='button';
+  checkBtn.textContent='✅ Kiểm tra';
+  checkBtn.addEventListener('click',function(){ checkType2(q); });
+  checkWrap.appendChild(checkBtn);
+  gameCard.appendChild(checkWrap);
+
+  renderType2Tokens(q);
+}
+function renderType2Tokens(q){
+  var tray=gameCard.querySelector('.tray');
+  if(tray) tray.innerHTML='';
+  q.boxes.forEach(function(box,bi){
+    var rowEl=gameCard.querySelector('.box-row2[data-box-index="'+bi+'"]');
+    if(!rowEl) return;
+    rowEl.querySelector('.box-drop').innerHTML='';
+    rowEl.classList.remove('correct','wrong');
+    if(box.locked) rowEl.classList.add('correct');
+  });
+  q.tokens.forEach(function(tok){
+    var el=document.createElement('span'); el.className='token'; el.textContent=q.obj.e;
+    var isLocked=false;
+    if(tok.location!=='tray'){ var b=q.boxes[tok.location]; if(b&&b.locked) isLocked=true; }
+    if(isLocked){ el.classList.add('locked'); }
+    else{
+      el.addEventListener('pointerdown',function(e){
+        beginDrag(e, el, function(target){
+          var boxDrop=target?target.closest('.box-drop'):null;
+          var trayZone=target?target.closest('.tray'):null;
+          if(boxDrop){
+            var bi=parseInt(boxDrop.dataset.boxIndex,10);
+            if(!q.boxes[bi].locked) tok.location=bi;
+          } else if(trayZone){ tok.location='tray'; }
+          renderType2Tokens(q);
+        });
+      });
+    }
+    if(tok.location==='tray'){ if(tray) tray.appendChild(el); }
+    else{ var rowEl2=gameCard.querySelector('.box-row2[data-box-index="'+tok.location+'"]'); if(rowEl2) rowEl2.querySelector('.box-drop').appendChild(el); }
+  });
+}
+function checkType2(q){
+  var allCorrect=true;
+  q.boxes.forEach(function(box,bi){
+    var placed=q.tokens.filter(function(t){ return t.location===bi; }).length;
+    var rowEl=gameCard.querySelector('.box-row2[data-box-index="'+bi+'"]');
+    var badge=rowEl.querySelector('.box-badge');
+    if(placed===box.target){
+      box.locked=true; rowEl.classList.remove('wrong'); rowEl.classList.add('correct'); badge.textContent='✔️';
+    } else {
+      allCorrect=false; rowEl.classList.remove('correct'); rowEl.classList.add('wrong'); badge.textContent='✖️';
+      setTimeout(function(){ rowEl.classList.remove('wrong'); },500);
+    }
+  });
+  renderType2Tokens(q);
+  ScoreManager.registerAttempt();
+  if(allCorrect){
+    q.solved=true;
+    AudioManager.playCorrect(); UIManager.spawnConfetti(); UIManager.spawnStars();
+    UIManager.showFeedback(pick(PRAISE),true);
+    ScoreManager.finalizeQuestion(!q.attemptedWrongBefore);
+    setTimeout(nextQuestion,1100);
+  } else {
+    q.attemptedWrongBefore=true;
+    AudioManager.playWrong();
+    UIManager.showFeedback(pick(ENCOURAGE),false);
+  }
+}
+
+/* ---- Type 3: Nhìn hình và điền số (keypad 0-10) ---- */
+function renderType3(q){
+  gameCard.innerHTML='';
+  var prompt=document.createElement('p'); prompt.className='prompt';
+  prompt.textContent='Nhìn hình và chọn đúng số lượng nhé!';
+  gameCard.appendChild(prompt);
+
+  var display=document.createElement('div'); display.className='objects-display';
+  for(var i=0;i<q.count;i++){
+    var span=document.createElement('span'); span.className='obj-item';
+    span.style.animationDelay=(i*0.05)+'s'; span.textContent=q.obj.e;
+    display.appendChild(span);
+  }
+  if(q.count===0){
+    var empty=document.createElement('span'); empty.style.color='#999'; empty.style.fontSize='16px';
+    empty.textContent='(không có hình nào)'; display.appendChild(empty);
+  }
+  gameCard.appendChild(display);
+
+  var badge=document.createElement('div'); badge.className='result-badge'; badge.id='resultBadge3';
+  gameCard.appendChild(badge);
+
+  var keypad=document.createElement('div'); keypad.className='keypad';
+  for(var n=0;n<=10;n++){
+    (function(n){
+      var btn=document.createElement('button'); btn.className='option-btn'; btn.type='button'; btn.textContent=n;
+      btn.addEventListener('click',function(){ handleSimpleAnswer(q,n,q.count,btn,'#resultBadge3'); });
+      keypad.appendChild(btn);
+    })(n);
+  }
+  gameCard.appendChild(keypad);
+}
+
+/* ---- Type 4: Nối hình với số ---- */
+function renderType4(q){
+  gameCard.innerHTML='';
+  var prompt=document.createElement('p'); prompt.className='prompt';
+  prompt.textContent='Chọn nhóm hình rồi chọn đúng số tương ứng để nối nhé!';
+  gameCard.appendChild(prompt);
+
+  var wrap=document.createElement('div'); wrap.className='match-wrap';
+  var leftCol=document.createElement('div'); leftCol.className='match-col';
+  var rightCol=document.createElement('div'); rightCol.className='match-col';
+
+  var selectedGroupId=null;
+
+  q.groups.forEach(function(g){
+    var card=document.createElement('div'); card.className='match-card'; card.dataset.groupId=g.id;
+    card.textContent=g.obj.e.repeat(Math.max(g.count,1))+(g.count===0?' (0)':'');
+    card.addEventListener('click',function(){
+      if(g.matched) return;
+      if(selectedGroupId===g.id){ selectedGroupId=null; card.classList.remove('selected'); return; }
+      leftCol.querySelectorAll('.match-card').forEach(function(c){ c.classList.remove('selected'); });
+      selectedGroupId=g.id; card.classList.add('selected');
+    });
+    leftCol.appendChild(card);
+  });
+
+  q.numbers.forEach(function(numObj){
+    var card=document.createElement('div'); card.className='match-card num'; card.dataset.numId=numObj.id;
+    card.textContent=numObj.value;
+    card.addEventListener('click',function(){
+      if(numObj.matched) return;
+      if(!selectedGroupId){
+        card.classList.add('wrong-flash');
+        setTimeout(function(){ card.classList.remove('wrong-flash'); },400);
+        return;
+      }
+      var group=q.groups.filter(function(g){ return g.id===selectedGroupId; })[0];
+      var isMatch = group && group.count===numObj.value;
+      ScoreManager.registerAttempt();
+      if(isMatch){
+        group.matched=true; numObj.matched=true;
+        var gCard=leftCol.querySelector('.match-card[data-group-id="'+group.id+'"]');
+        gCard.classList.remove('selected'); gCard.classList.add('matched');
+        card.classList.add('matched');
+        AudioManager.playCorrect();
+        selectedGroupId=null;
+        var allMatched=q.groups.every(function(g){ return g.matched; });
+        if(allMatched){
+          q.solved=true;
+          UIManager.spawnConfetti(); UIManager.spawnStars();
+          UIManager.showFeedback(pick(PRAISE),true);
+          ScoreManager.finalizeQuestion(!q.attemptedWrongBefore);
+          setTimeout(nextQuestion,1000);
+        } else {
+          UIManager.showFeedback(pick(PRAISE),true);
+        }
+      } else {
+        q.attemptedWrongBefore=true;
+        card.classList.add('wrong-flash');
+        var gCard2=leftCol.querySelector('.match-card[data-group-id="'+selectedGroupId+'"]');
+        if(gCard2) gCard2.classList.add('wrong-flash');
+        AudioManager.playWrong();
+        UIManager.showFeedback(pick(ENCOURAGE),false);
+        setTimeout(function(){
+          card.classList.remove('wrong-flash');
+          if(gCard2) gCard2.classList.remove('wrong-flash');
+        },400);
+      }
+    });
+    rightCol.appendChild(card);
+  });
+
+  wrap.appendChild(leftCol); wrap.appendChild(rightCol);
+  gameCard.appendChild(wrap);
+}
+
+/* ---- Type 5: Điền số còn thiếu ---- */
+function renderType5(q){
+  gameCard.innerHTML='';
+  var prompt=document.createElement('p'); prompt.className='prompt';
+  prompt.textContent='Hãy chọn số còn thiếu trong dãy số sau nhé!';
+  gameCard.appendChild(prompt);
+
+  var display=document.createElement('div'); display.className='objects-display';
+  display.style.gap='18px';
+  q.seq.forEach(function(num,idx){
+    var span=document.createElement('span');
+    span.style.fontFamily='var(--font-display)'; span.style.fontWeight='700';
+    span.style.fontSize='clamp(28px,6vw,40px)'; span.style.color='var(--purple-dark)';
+    span.textContent = (idx===q.blankIndex) ? '❓' : num;
+    display.appendChild(span);
+  });
+  gameCard.appendChild(display);
+
+  var badge=document.createElement('div'); badge.className='result-badge'; badge.id='resultBadge5';
+  gameCard.appendChild(badge);
+
+  var built=makeOptionsRow(q.options,function(num,btn){ handleSimpleAnswer(q,num,q.correct,btn,'#resultBadge5'); });
+  gameCard.appendChild(built.row);
+}
+
+/* ---- Type 6: Đếm hình tô màu ---- */
+function renderType6(q){
+  gameCard.innerHTML='';
+  var prompt=document.createElement('p'); prompt.className='prompt';
+  prompt.textContent='Hãy đếm số hình có màu (hình đậm) nhé!';
+  gameCard.appendChild(prompt);
+
+  var display=document.createElement('div'); display.className='objects-display';
+  q.cells.forEach(function(isColored,i){
+    var span=document.createElement('span'); span.className='obj-item'+(isColored?'':' faded');
+    span.style.animationDelay=(i*0.04)+'s'; span.textContent=q.obj.e;
+    display.appendChild(span);
+  });
+  gameCard.appendChild(display);
+
+  var badge=document.createElement('div'); badge.className='result-badge'; badge.id='resultBadge6';
+  gameCard.appendChild(badge);
+
+  var built=makeOptionsRow(q.options,function(num,btn){ handleSimpleAnswer(q,num,q.colored,btn,'#resultBadge6'); });
+  gameCard.appendChild(built.row);
+}
+
+/* ---- Type 7: Chọn nhóm có số lượng đúng ---- */
+function renderType7(q){
+  gameCard.innerHTML='';
+  var prompt=document.createElement('p'); prompt.className='prompt';
+  prompt.textContent='Hãy chọn nhóm có '+q.targetCount+' '+q.targetObj.e+' nhé!';
+  gameCard.appendChild(prompt);
+
+  var grid=document.createElement('div'); grid.className='group-cards';
+  q.cards.forEach(function(card){
+    var el=document.createElement('div'); el.className='group-card';
+    el.textContent = card.obj.e.repeat(Math.max(card.count,1))+(card.count===0?' (0)':'');
+    el.addEventListener('click',function(){
+      if(q.solved) return;
+      var isCorrect = (card.obj.e===q.targetObj.e && card.count===q.targetCount);
+      ScoreManager.registerAttempt();
+      if(isCorrect){
+        q.solved=true;
+        el.classList.add('correct-flash');
+        Array.prototype.forEach.call(grid.querySelectorAll('.group-card'),function(c){ c.style.pointerEvents='none'; });
+        AudioManager.playCorrect(); UIManager.spawnConfetti(); UIManager.spawnStars();
+        UIManager.showFeedback(pick(PRAISE),true);
+        ScoreManager.finalizeQuestion(!q.attemptedWrongBefore);
+        setTimeout(nextQuestion,1000);
+      } else {
+        q.attemptedWrongBefore=true;
+        el.classList.add('wrong-flash');
+        AudioManager.playWrong();
+        UIManager.showFeedback(pick(ENCOURAGE),false);
+        setTimeout(function(){ el.classList.remove('wrong-flash'); },500);
+      }
+    });
+    grid.appendChild(el);
+  });
+  gameCard.appendChild(grid);
+}
+
+/* ---- Type 8: Kéo số đến nhóm hình ---- */
+function renderType8(q){
+  gameCard.innerHTML='';
+  var prompt=document.createElement('p'); prompt.className='prompt';
+  prompt.textContent='Kéo đúng số vào từng nhóm hình nhé!';
+  gameCard.appendChild(prompt);
+
+  var layout=document.createElement('div'); layout.className='dnd-layout';
+  var groupsCol=document.createElement('div'); groupsCol.className='dnd-col boxes';
+  var groupsLabel=document.createElement('div'); groupsLabel.className='col-label'; groupsLabel.textContent='Nhóm hình';
+  groupsCol.appendChild(groupsLabel);
+  q.groups.forEach(function(g,gi){
+    var row=document.createElement('div'); row.className='box-row2'; row.dataset.groupIndex=gi;
+    var objs=document.createElement('div'); objs.className='group-objs';
+    objs.textContent=g.obj.e.repeat(Math.max(g.count,1));
+    row.appendChild(objs);
+    var drop=document.createElement('div'); drop.className='box-drop'; drop.dataset.groupIndex=gi;
+    drop.style.minWidth='50px';
+    row.appendChild(drop);
+    var badge=document.createElement('div'); badge.className='box-badge';
+    row.appendChild(badge);
+    groupsCol.appendChild(row);
+  });
+  layout.appendChild(groupsCol);
+
+  var trayCol=document.createElement('div'); trayCol.className='dnd-col';
+  var trayLabel=document.createElement('div'); trayLabel.className='col-label'; trayLabel.textContent='Thẻ số ⬇️';
+  trayCol.appendChild(trayLabel);
+  var tray=document.createElement('div'); tray.className='tray'; trayCol.appendChild(tray);
+  layout.appendChild(trayCol);
+
+  gameCard.appendChild(layout);
+
+  var checkWrap=document.createElement('div'); checkWrap.className='btn-row';
+  var checkBtn=document.createElement('button'); checkBtn.className='btn btn-primary'; checkBtn.type='button';
+  checkBtn.textContent='✅ Kiểm tra';
+  checkBtn.addEventListener('click',function(){ checkType8(q); });
+  checkWrap.appendChild(checkBtn);
+  gameCard.appendChild(checkWrap);
+
+  renderType8Tokens(q);
+}
+function renderType8Tokens(q){
+  var tray=gameCard.querySelector('.tray');
+  if(tray) tray.innerHTML='';
+  q.groups.forEach(function(g,gi){
+    var rowEl=gameCard.querySelector('.box-row2[data-group-index="'+gi+'"]');
+    if(!rowEl) return;
+    rowEl.querySelector('.box-drop').innerHTML='';
+    rowEl.classList.remove('correct','wrong');
+    if(g.locked) rowEl.classList.add('correct');
+  });
+  q.numbers.forEach(function(numTok){
+    var el=document.createElement('span'); el.className='num-token'; el.textContent=numTok.value;
+    var isLocked=false;
+    if(numTok.location!=='tray'){
+      var g=q.groups[numTok.location];
+      if(g&&g.locked) isLocked=true;
+    }
+    if(isLocked){ el.classList.add('locked'); }
+    else{
+      el.addEventListener('pointerdown',function(e){
+        beginDrag(e, el, function(target){
+          var drop=target?target.closest('.box-drop'):null;
+          var trayZone=target?target.closest('.tray'):null;
+          if(drop && drop.dataset.groupIndex!==undefined){
+            var gi=parseInt(drop.dataset.groupIndex,10);
+            if(!q.groups[gi].locked){
+              q.numbers.forEach(function(nt){ if(nt.location===gi && nt!==numTok) nt.location='tray'; });
+              numTok.location=gi;
+            }
+          } else if(trayZone){ numTok.location='tray'; }
+          renderType8Tokens(q);
+        });
+      });
+    }
+    if(numTok.location==='tray'){ if(tray) tray.appendChild(el); }
+    else{ var rowEl2=gameCard.querySelector('.box-row2[data-group-index="'+numTok.location+'"]'); if(rowEl2) rowEl2.querySelector('.box-drop').appendChild(el); }
+  });
+}
+function checkType8(q){
+  var allCorrect=true;
+  q.groups.forEach(function(g,gi){
+    var assigned=q.numbers.filter(function(n){ return n.location===gi; })[0];
+    var rowEl=gameCard.querySelector('.box-row2[data-group-index="'+gi+'"]');
+    var badge=rowEl.querySelector('.box-badge');
+    if(assigned && assigned.value===g.count){
+      g.locked=true; rowEl.classList.remove('wrong'); rowEl.classList.add('correct'); badge.textContent='✔️';
+    } else {
+      allCorrect=false; rowEl.classList.remove('correct'); rowEl.classList.add('wrong'); badge.textContent='✖️';
+      setTimeout(function(){ rowEl.classList.remove('wrong'); },500);
+    }
+  });
+  renderType8Tokens(q);
+  ScoreManager.registerAttempt();
+  if(allCorrect){
+    q.solved=true;
+    AudioManager.playCorrect(); UIManager.spawnConfetti(); UIManager.spawnStars();
+    UIManager.showFeedback(pick(PRAISE),true);
+    ScoreManager.finalizeQuestion(!q.attemptedWrongBefore);
+    setTimeout(nextQuestion,1100);
+  } else {
+    q.attemptedWrongBefore=true;
+    AudioManager.playWrong();
+    UIManager.showFeedback(pick(ENCOURAGE),false);
+  }
+}
+
+/* ---- Type 9: So sánh số lượng ---- */
+function renderType9(q){
+  gameCard.innerHTML='';
+  var prompt=document.createElement('p'); prompt.className='prompt';
+  prompt.textContent='So sánh số lượng hai nhóm rồi chọn dấu đúng nhé!';
+  gameCard.appendChild(prompt);
+
+  var wrap=document.createElement('div'); wrap.className='compare-wrap';
+  var groupA=document.createElement('div'); groupA.className='compare-group';
+  groupA.textContent=q.objA.e.repeat(q.countA);
+  var slot=document.createElement('div'); slot.className='compare-slot'; slot.id='compareSlot'; slot.textContent='?';
+  var groupB=document.createElement('div'); groupB.className='compare-group';
+  groupB.textContent=q.objB.e.repeat(q.countB);
+  wrap.appendChild(groupA); wrap.appendChild(slot); wrap.appendChild(groupB);
+  gameCard.appendChild(wrap);
+
+  var explain=document.createElement('div'); explain.className='explain-line'; explain.id='compareExplain';
+  gameCard.appendChild(explain);
+
+  var row=document.createElement('div'); row.className='options-row';
+  ['>','<','='].forEach(function(sym){
+    var btn=document.createElement('button'); btn.className='option-btn'; btn.type='button'; btn.textContent=sym;
+    btn.addEventListener('click',function(){
+      if(q.solved) return;
+      var isCorrect=(sym===q.correct);
+      ScoreManager.registerAttempt();
+      if(isCorrect){
+        q.solved=true;
+        btn.classList.add('correct-flash');
+        slot.textContent=sym;
+        Array.prototype.forEach.call(row.querySelectorAll('.option-btn'),function(b){ b.disabled=true; });
+        AudioManager.playCorrect(); UIManager.spawnConfetti(); UIManager.spawnStars();
+        UIManager.showFeedback(pick(PRAISE),true);
+        ScoreManager.finalizeQuestion(!q.attemptedWrongBefore);
+        setTimeout(nextQuestion,1000);
+      } else {
+        q.attemptedWrongBefore=true;
+        btn.classList.add('wrong-flash');
+        AudioManager.playWrong();
+        var msg = q.countA>q.countB ? (q.countA+' nhiều hơn '+q.countB+'.') : (q.countA<q.countB ? (q.countB+' nhiều hơn '+q.countA+'.') : (q.countA+' bằng '+q.countB+'.'));
+        explain.textContent=msg;
+        UIManager.showFeedback(pick(ENCOURAGE),false);
+        setTimeout(function(){ btn.classList.remove('wrong-flash'); },550);
+      }
+    });
+    row.appendChild(btn);
+  });
+  gameCard.appendChild(row);
+}
+
+/* ---- Type 10: Đếm nhanh (hiện rồi ẩn) ---- */
+function renderType10(q){
+  gameCard.innerHTML='';
+  var prompt=document.createElement('p'); prompt.className='prompt'; prompt.id='quickPrompt';
+  prompt.textContent='Nhìn thật nhanh và ghi nhớ số lượng nhé!';
+  gameCard.appendChild(prompt);
+
+  var display=document.createElement('div'); display.className='objects-display'; display.id='quickDisplay';
+  for(var i=0;i<q.count;i++){
+    var span=document.createElement('span'); span.className='obj-item'; span.textContent=q.obj.e;
+    display.appendChild(span);
+  }
+  gameCard.appendChild(display);
+
+  var hint=document.createElement('p'); hint.className='subtitle'; hint.textContent='Hình sẽ biến mất sau vài giây...';
+  gameCard.appendChild(hint);
+
+  setTimeout(function(){
+    if(q.solved) return;
+    q.revealed=true;
+    prompt.textContent='Vừa rồi có bao nhiêu hình?';
+    display.innerHTML='<span style="font-size:40px;">🤔</span>';
+    hint.remove();
+
+    var badge=document.createElement('div'); badge.className='result-badge'; badge.id='resultBadge10';
+    gameCard.appendChild(badge);
+    var built=makeOptionsRow(q.options,function(num,btn){ handleSimpleAnswer(q,num,q.count,btn,'#resultBadge10'); });
+    gameCard.appendChild(built.row);
+  }, q.duration);
+}
+
+/* ============================================================
+   GAME ENGINE — flow control across questions
+   ============================================================ */
+var GameEngine = {
+  questions:[], index:0, total:0, singleTypeMode:null,
+
+  renderCurrent:function(){
+    var q=this.questions[this.index];
+    if(!q) return;
+    var fn = {1:renderType1,2:renderType2,3:renderType3,4:renderType4,5:renderType5,
+      6:renderType6,7:renderType7,8:renderType8,9:renderType9,10:renderType10}[q.type];
+    if(fn) fn(q);
+  },
+
+  start:function(singleType){
+    this.singleTypeMode = singleType||null;
+    this.total = Settings.totalQuestions;
+    this.questions = QuestionSelector.buildPlaySet(this.total, this.singleTypeMode);
+    this.index = 0;
+    totalVal.textContent = this.total;
+    ScoreManager.reset();
+    UIManager.updateStats();
+    UIManager.startTimer();
+    UIManager.showScreen('gameScreen');
+    this.renderCurrent();
+  },
+
+  finish:function(){
+    UIManager.stopTimer();
+    AudioManager.playWin();
+    UIManager.spawnConfetti(); UIManager.spawnStars();
+    setTimeout(function(){ UIManager.spawnConfetti(); },300);
+
+    var elapsed=ScoreManager.elapsed();
+    var accuracyPct = Math.round((ScoreManager.correctCount/this.total)*100);
+    var badge=badgeFor(accuracyPct);
+
+    document.getElementById('finalScore').textContent=ScoreManager.score;
+    document.getElementById('finalTime').textContent=formatTime(elapsed);
+    document.getElementById('finalCorrect').textContent=ScoreManager.correctCount;
+    document.getElementById('finalWrong').textContent=ScoreManager.wrongCount;
+    document.getElementById('finalAccuracy').textContent=accuracyPct+'%';
+    document.getElementById('endBadgeIcon').textContent=badge.icon;
+    document.getElementById('endBadgeLabel').textContent=badge.label;
+
+    Progress.recordResult(ScoreManager.score, accuracyPct);
+    UIManager.showScreen('endScreen');
+  }
+};
+
+function nextQuestion(){
+  GameEngine.index += 1;
+  UIManager.updateStats();
+  if(GameEngine.index >= GameEngine.questions.length){
+    GameEngine.finish();
+    return;
+  }
+  gameCard.classList.add('card-leave');
+  setTimeout(function(){
+    GameEngine.renderCurrent();
+    gameCard.classList.remove('card-leave');
+  }, 200);
+}
+
+/* ============================================================
+   HOME MENU BUILD
+   ============================================================ */
+var MENU_ITEMS = [
+  {ico:'▶️',label:'Chơi ngẫu nhiên',cls:'c1',action:function(){ startWithSound(null); }},
+  {ico:'🔢',label:'Đếm và chọn số',cls:'c2',action:function(){ startWithSound(1); }},
+  {ico:'🖱',label:'Kéo thả đồ vật',cls:'c3',action:function(){ startWithSound(2); }},
+  {ico:'✍️',label:'Nhìn hình điền số',cls:'c4',action:function(){ startWithSound(3); }},
+  {ico:'🔗',label:'Nối hình với số',cls:'c5',action:function(){ startWithSound(4); }},
+  {ico:'🔢',label:'Điền số còn thiếu',cls:'c6',action:function(){ startWithSound(5); }},
+  {ico:'🎨',label:'Đếm hình tô màu',cls:'c1',action:function(){ startWithSound(6); }},
+  {ico:'🎯',label:'Chọn nhóm đúng',cls:'c2',action:function(){ startWithSound(7); }},
+  {ico:'🔄',label:'Kéo số vào nhóm',cls:'c3',action:function(){ startWithSound(8); }},
+  {ico:'⚖️',label:'So sánh số lượng',cls:'c4',action:function(){ startWithSound(9); }},
+  {ico:'⚡',label:'Đếm nhanh',cls:'c5',action:function(){ startWithSound(10); }},
+  {ico:'🏆',label:'Thành tích',cls:'c6',action:function(){ showAchievements(); }},
+  {ico:'⚙️',label:'Cài đặt',cls:'c2',action:function(){ showSettings(); }}
+];
+function buildMenu(){
+  var grid=document.getElementById('menuGrid');
+  grid.innerHTML='';
+  MENU_ITEMS.forEach(function(item){
+    var btn=document.createElement('button');
+    btn.className='menu-btn '+item.cls; btn.type='button';
+    btn.innerHTML='<span class="ico">'+item.ico+'</span><span>'+item.label+'</span>';
+    btn.addEventListener('click', item.action);
+    grid.appendChild(btn);
+  });
+}
+function startWithSound(type){
+  AudioManager.unlock();
+  GameEngine.start(type);
+}
+
+/* ============================================================
+   SETTINGS SCREEN WIRING
+   ============================================================ */
+function buildSettingsScreen(){
+  var totalBox=document.getElementById('totalQChoices');
+  totalBox.innerHTML='';
+  [10,15,20,30].forEach(function(n){
+    var b=document.createElement('button'); b.className='choice-btn'+(Settings.totalQuestions===n?' active':'');
+    b.type='button'; b.textContent=n;
+    b.addEventListener('click',function(){
+      Settings.totalQuestions=n;
+      totalBox.querySelectorAll('.choice-btn').forEach(function(c){ c.classList.remove('active'); });
+      b.classList.add('active');
+    });
+    totalBox.appendChild(b);
+  });
+
+  var diffBox=document.getElementById('difficultyChoices');
+  diffBox.innerHTML='';
+  [['easy','Dễ'],['medium','Trung bình'],['hard','Khó']].forEach(function(pair){
+    var b=document.createElement('button'); b.className='choice-btn'+(Settings.difficulty===pair[0]?' active':'');
+    b.type='button'; b.textContent=pair[1];
+    b.addEventListener('click',function(){
+      Settings.difficulty=pair[0];
+      diffBox.querySelectorAll('.choice-btn').forEach(function(c){ c.classList.remove('active'); });
+      b.classList.add('active');
+    });
+    diffBox.appendChild(b);
+  });
+
+  var soundSwitch=document.getElementById('soundSwitch');
+  soundSwitch.classList.toggle('on', Settings.soundOn);
+  soundSwitch.onclick=function(){
+    Settings.soundOn = !Settings.soundOn;
+    soundSwitch.classList.toggle('on', Settings.soundOn);
+  };
+}
+function showSettings(){ buildSettingsScreen(); UIManager.showScreen('settingsScreen'); }
+
+/* ============================================================
+   ACHIEVEMENTS SCREEN WIRING
+   ============================================================ */
+function showAchievements(){
+  var p=Progress.get();
+  var badge=badgeFor(p.bestAccuracy);
+  document.getElementById('bestBadgeIcon').textContent = p.plays>0 ? badge.icon : '🌟';
+  var box=document.getElementById('achStatsBox');
+  box.innerHTML =
+    '<div><span class="label">Số lượt đã chơi: </span><b>'+p.plays+'</b></div>'+
+    '<div><span class="label">Điểm cao nhất: </span><b>'+p.bestScore+'</b></div>'+
+    '<div><span class="label">Tỷ lệ chính xác cao nhất: </span><b>'+p.bestAccuracy+'%</b></div>';
+  UIManager.showScreen('achievementsScreen');
+}
+
+/* ============================================================
+   EVENT WIRING
+   ============================================================ */
+document.getElementById('settingsBackBtn').addEventListener('click',function(){ UIManager.showScreen('homeScreen'); });
+document.getElementById('achBackBtn').addEventListener('click',function(){ UIManager.showScreen('homeScreen'); });
+document.getElementById('resetProgressBtn').addEventListener('click',function(){ Progress.reset(); showAchievements(); });
+document.getElementById('replayBtn').addEventListener('click',function(){ GameEngine.start(GameEngine.singleTypeMode); });
+document.getElementById('homeBtn').addEventListener('click',function(){ UIManager.showScreen('homeScreen'); });
+document.getElementById('chooseModeBtn').addEventListener('click',function(){ UIManager.showScreen('homeScreen'); });
+
+/* ============================================================
+   INIT
+   ============================================================ */
+buildMenu();
+UIManager.showScreen('homeScreen');
+
+})();
+</script>
+</body>
+</html>
